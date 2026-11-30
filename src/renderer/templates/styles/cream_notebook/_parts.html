@@ -7,5 +7,5 @@
 {%- endmacro %}
 
 {% macro label(style) -%}
-<div class="label">{{ style.brand }}的学习笔记<svg class="pen" viewBox="0 0 32 32"><path d="M6 26 L8 19 L22 5 L27 10 L13 24 Z M8 19 L13 24 M19 8 L24 13" fill="none" stroke="#A0785A" stroke-width="2.6" stroke-linejoin="round"/></svg></div>
+<div class="label">{{ style.brand }}{% if not style.brand.endswith("笔记") %}的学习笔记{% endif %}<svg class="pen" viewBox="0 0 32 32"><path d="M6 26 L8 19 L22 5 L27 10 L13 24 Z M8 19 L13 24 M19 8 L24 13" fill="none" stroke="#A0785A" stroke-width="2.6" stroke-linejoin="round"/></svg></div>
 {%- endmacro %}
