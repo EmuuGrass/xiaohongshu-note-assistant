@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Offline fixture for scripts/verify_news.py. __RFC822_H<n>__ is replaced with "now minus n hours". -->
+<rss version="2.0">
+  <channel>
+    <title>Fixture AI News</title>
+    <link>https://example.com/ai</link>
+    <description>fixture</description>
+    <item>
+      <title>某大模型发布新版本，推理成本下降</title>
+      <link>https://example.com/ai/1</link>
+      <pubDate>__RFC822_H2__</pubDate>
+      <description><![CDATA[<p>据发布会介绍，新版本在<b>长文本</b>任务上表现更好，推理成本较上一代下降。</p>]]></description>
+    </item>
+    <item>
+      <title>AI 芯片厂商公布季度财报</title>
+      <link>https://example.com/ai/2</link>
+      <pubDate>__RFC822_H5__</pubDate>
+      <description>财报显示数据中心业务收入同比增长，公司同时提示供应链风险。&amp;nbsp;更多细节见原文。</description>
+    </item>
+    <item>
+      <title>时区标错的条目（未来时间）</title>
+      <link>https://example.com/ai/3</link>
+      <pubDate>__RFC822_H-6__</pubDate>
+      <description>pubDate 比当前时间晚 6 小时，应被截到当前时间。</description>
+    </item>
+    <item>
+      <title>开源社区发布多模态评测基准</title>
+      <link>https://example.com/ai/4</link>
+      <pubDate>__RFC822_H30__</pubDate>
+      <description>这是一段很长的摘要。__LONG__</description>
+    </item>
+    <item>
+      <title>统计局发布11月PMI数据</title>
+      <link>https://example.com/ai/5-dup-title</link>
+      <pubDate>__RFC822_H40__</pubDate>
+      <description>与投资源标题相同（只差标点），选择时应去重。</description>
+    </item>
+    <item>
+      <title>十天前的旧闻</title>
+      <link>https://example.com/ai/6</link>
+      <pubDate>__RFC822_H240__</pubDate>
+      <description>超出 7 天回看窗口，不应被选中。</description>
+    </item>
+    <item>
+      <title>五天前的AI行业报告</title>
+      <link>https://example.com/ai/7</link>
+      <pubDate>__RFC822_H120__</pubDate>
+      <description>只在回看窗口放宽到 7 天时出现。</description>
+    </item>
+  </channel>
+</rss>

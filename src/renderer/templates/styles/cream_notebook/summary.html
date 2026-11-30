@@ -1,0 +1,16 @@
+{% extends "_shared/layout.html" %}
+{% block deco %}{% import "styles/cream_notebook/_parts.html" as p %}
+<div class="deco tape" style="top:44px;left:380px;width:320px;transform:rotate(3deg)"></div>
+<div class="deco s-paper"></div>
+<div class="deco tape" style="top:392px;left:96px;width:160px;height:60px;transform:rotate(-9deg)"></div>
+{{ p.star(250, 100, 8, 84) }}
+{% endblock %}
+{% block content %}{% import "_shared/macros.html" as m %}{% import "styles/cream_notebook/_parts.html" as p %}
+{{ p.label(style) }}
+{{ m.page_no(index, total) }}
+<div class="s-title fit vcenter" data-min="44" data-name="标题"><div>{{ m.title_text(slide.heading) }}</div></div>
+{{ m.bullets(slide.bullets, "check", "s-list") }}
+{% if slide.footer %}<div class="s-cta fit vcenter" data-min="28" data-name="引导语"><div>{{ slide.footer }}</div></div>{% endif %}
+{{ m.disclaimer(style) }}
+{{ m.footer(style, index, total) }}
+{% endblock %}

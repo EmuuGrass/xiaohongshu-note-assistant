@@ -1,0 +1,10 @@
+{% extends "_shared/layout.html" %}
+{% block content %}{% import "_shared/macros.html" as m %}{% import "styles/finance_paper/_parts.html" as p %}
+{{ p.head(style, index, total, True) }}
+<div class="s-label">本期要点</div>
+<div class="s-title fit vcenter" data-min="44" data-name="标题"><div>{{ slide.heading }}</div></div>
+{{ m.bullets(slide.bullets, "check", "s-list") }}
+{% if slide.footer %}<div class="s-cta fit vcenter" data-min="26" data-name="引导语"><div>{{ slide.footer }}</div></div>{% endif %}
+{{ m.disclaimer(style) }}
+{{ m.footer(style, index, total) }}
+{% endblock %}

@@ -1,0 +1,11 @@
+{# Shared pieces of the cream_notebook style. #}
+{% macro star(top, right, rot=12, size=96) -%}
+<svg class="deco star" style="top:{{ top }}px;right:{{ right }}px;width:{{ size }}px;height:{{ size }}px;transform:rotate({{ rot }}deg)" viewBox="0 0 100 100">
+  <path d="M50 6 L61 37 L94 38 L68 58 L78 91 L50 72 L22 91 L32 58 L6 38 L39 37 Z" fill="none" stroke="#F2A65A"
+        stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>
+{%- endmacro %}
+
+{% macro label(style) -%}
+<div class="label">{{ style.brand }}的学习笔记<svg class="pen" viewBox="0 0 32 32"><path d="M6 26 L8 19 L22 5 L27 10 L13 24 Z M8 19 L13 24 M19 8 L24 13" fill="none" stroke="#A0785A" stroke-width="2.6" stroke-linejoin="round"/></svg></div>
+{%- endmacro %}

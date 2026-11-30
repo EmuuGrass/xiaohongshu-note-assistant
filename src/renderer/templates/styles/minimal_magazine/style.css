@@ -1,0 +1,52 @@
+/* 极简杂志 minimal_magazine: white page, red hairline, serif headline, huge faint numeral. */
+.page { background: #FFFFFF; color: #111111; }
+.mast { position: absolute; top: 84px; left: 84px; right: 84px; height: 44px; display: flex;
+  justify-content: space-between; align-items: center; font-size: 26px; font-weight: 700; letter-spacing: 8px; color: #111; }
+.mast .pno { letter-spacing: 3px; font-weight: 400; color: #6B7280; }
+.mast .pno b { color: #111; font-weight: 700; }
+.redrule { position: absolute; top: 150px; left: 84px; right: 84px; height: 4px; background: #E11D48; }
+.bignum { position: absolute; font-family: var(--serif); font-weight: 700; color: #E11D48; opacity: 0.12;
+  line-height: 1; letter-spacing: -20px; white-space: nowrap; }
+.serif { font-family: var(--serif); font-weight: 700; -webkit-text-stroke: 0.024em currentColor; }  /* SimSun has no bold face */
+
+/* cover */
+.c-title { position: absolute; top: 250px; left: 84px; right: 84px; height: 580px;
+  font-size: 112px; line-height: 1.24; letter-spacing: 2px; color: #000; }
+.c-sub { position: absolute; top: 880px; left: 84px; right: 200px; height: 140px;
+  font-size: 40px; line-height: 1.55; color: #6B7280; }
+.c-tags { position: absolute; top: 1060px; left: 84px; right: 84px; height: 120px; font-size: 28px; gap: 18px; }
+.c-tags .tag { padding: 0.3em 0.75em; border: 3px solid #111; letter-spacing: 2px; font-weight: 700; }
+.c-tags .tag:first-child { background: #111; color: #fff; }
+
+/* card */
+.k-kicker { position: absolute; top: 196px; left: 84px; max-width: 760px; height: 52px; line-height: 52px;
+  font-size: 30px; font-weight: 700; color: #E11D48; letter-spacing: 4px; }
+.k-title { position: absolute; top: 262px; left: 84px; right: 84px; height: 230px;
+  font-size: 78px; line-height: 1.28; color: #000; }
+.blackrule { position: absolute; left: 84px; width: 120px; height: 8px; background: #111; }
+.k-list { position: absolute; top: 580px; left: 84px; right: 84px; height: 660px;
+  font-size: 42px; line-height: 1.55; color: #111; }
+.k-list li { gap: 0.6em; padding: 0.42em 0; border-top: 2px solid #E5E7EB; }
+.k-list li:last-child { border-bottom: 2px solid #E5E7EB; }
+.mk-num2 { font-family: var(--serif); font-weight: 700; color: #E11D48; font-size: 1em; width: 1.5em; }
+
+/* summary */
+.s-label { position: absolute; top: 196px; left: 84px; height: 52px; line-height: 52px; font-size: 30px;
+  font-weight: 700; color: #E11D48; letter-spacing: 6px; }
+.s-title { position: absolute; top: 262px; left: 84px; right: 84px; height: 150px;
+  font-size: 88px; line-height: 1.25; color: #000; }
+.s-list { position: absolute; top: 470px; left: 84px; right: 84px; height: 520px;
+  font-size: 42px; line-height: 1.55; color: #111; }
+.s-list li { gap: 0.6em; padding: 0.4em 0; border-top: 2px solid #E5E7EB; }
+.s-list li:last-child { border-bottom: 2px solid #E5E7EB; }
+.s-cta { position: absolute; top: 1030px; left: 84px; right: 84px; height: 110px; padding-left: 32px;
+  border-left: 8px solid #E11D48; font-size: 40px; font-weight: 700; line-height: 1.35; color: #111; }
+.disc { position: absolute; top: 1170px; left: 84px; right: 84px; height: 90px;
+  font-size: 23px; line-height: 1.55; color: #6B7280; }
+
+/* footer */
+.foot { position: absolute; left: 84px; right: 84px; top: 1296px; height: 76px; display: flex;
+  justify-content: space-between; align-items: flex-end; font-size: 26px; color: #6B7280; }
+.foot::before { content: ""; position: absolute; left: 0; top: 0; width: 64px; height: 6px; background: #111; }
+.foot-text { order: 2; max-width: 640px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.foot-brand { order: 1; font-size: 30px; font-weight: 800; color: #111; letter-spacing: 2px; }

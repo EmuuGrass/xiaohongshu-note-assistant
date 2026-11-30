@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+{% include "_shared/base.css" %}
+{% include "styles/" ~ style_id ~ "/style.css" %}
+</style>
+</head>
+<body class="tpl-{{ slide.template }}">
+<div class="page">
+{% block deco %}{% endblock %}
+{% block content %}{% endblock %}
+</div>
+</body>
+</html>

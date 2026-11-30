@@ -1,0 +1,294 @@
+# News sources for "参考最近资讯". Probe results: .agents/tasks/news-sources-probe.md
+# Health check: .venv/Scripts/python scripts/check_news_sources.py --samples
+#
+# Only titles, short summaries (<=200 chars) and links are stored. Full articles are never fetched.
+# enabled: true/false switches a source on or off. Disabled entries keep the reason in `note`.
+# type rss: any RSS/Atom feed.
+# type json: `json` maps fields (dotted paths) of each list row: list, title, time, summary, link;
+#            require {path: value} keeps only matching rows; exclude_true [path] drops rows where it is true.
+# type html: needs `html_parser` (one of the parsers in src/news/fetcher.py); otherwise it fails with a reason.
+# html/json sources: robots.txt is read before fetching (cached per host for cache_ttl_minutes); disallowed -> skipped.
+#   robots.txt 4xx = allow-all (cached); 5xx / timeout = source skipped this round, not cached (RFC 9309).
+# official: true only affects scripts/check_news_sources.py (freshness limit 45 days instead of 7).
+# The health check probes every entry in this file, so add or re-point sources here only.
+
+settings:
+  cache_ttl_minutes: 120      # a source fetched successfully within this time is not requested again
+  timeout_seconds: 10         # per request, connect + download
+  max_items_per_source: 30    # newest N items kept per fetch
+
+sources:
+  # ---------------- AI (enabled) ----------------
+  - id: qbitai
+    name: 量子位
+    category: ai
+    url: https://www.qbitai.com/feed
+    type: rss
+    enabled: true
+    note: AI 垂直媒体，中文；feed 只有标题无摘要，每次约 10 条
+  - id: leiphone
+    name: 雷峰网
+    category: ai
+    url: https://www.leiphone.com/feed
+    type: rss
+    enabled: true
+    note: AI/科技产业，中文，有摘要；延迟偶尔 3-4s
+  - id: tmtpost
+    name: 钛媒体
+    category: ai
+    url: https://www.tmtpost.com/rss
+    type: rss
+    enabled: true
+    note: 科技+商业，AI 与投资交叉题材多，中文，有摘要
+  - id: infoq_cn
+    name: InfoQ 中文
+    category: ai
+    url: https://www.infoq.cn/feed
+    type: rss
+    enabled: true
+    note: 开发者/AI 工程，中文，无摘要；pubDate 时区标错，未来时间会截到当前时间
+  - id: openai
+    name: OpenAI News
+    category: ai
+    url: https://openai.com/news/rss.xml
+    type: rss
+    official: true
+    enabled: true
+    note: 官方一手发布，英文，周更级别；feed 含上千条历史，只取最近几条
+
+  # ---------------- 投资/宏观 (enabled) ----------------
+  - id: stats_release
+    name: 国家统计局
+    category: invest
+    url: https://www.stats.gov.cn/sj/zxfb/
+    type: html
+    html_parser: stats_gov_list
+    official: true
+    enabled: true
+    note: 官方宏观数据（PMI/CPI/GDP/工业利润）；robots.txt 未限制；只有标题和日期；偶发 502，失败跳过
+  - id: csrc_news
+    name: 证监会
+    category: invest
+    url: https://www.csrc.gov.cn/searchList/a1a078ee0bc54721ab6b148884c784a8?_isAgg=true&_isJson=true&_pageSize=18&_template=index&_rangeTimeGte=&_channelName=&page=1
+    type: json
+    json: {list: data.results, title: title, time: publishedTimeStr, summary: memo, link: url}
+    official: true
+    enabled: true
+    note: 官方监管动态（证监会要闻页在浏览器里加载的公开 JSON）
+  - id: chinanews_finance
+    name: 中国新闻网财经
+    category: invest
+    url: https://www.chinanews.com.cn/rss/finance.xml
+    type: rss
+    enabled: true
+    note: 官方媒体财经 RSS，中文，有摘要，覆盖宏观数据和 A 股
+  - id: wallstreetcn_articles
+    name: 华尔街见闻
+    category: invest
+    url: https://api-one-wscn.awtmt.com/apiv1/content/information-flow?channel=global-channel&accept=article&limit=20
+    type: json
+    json:
+      list: data.items
+      title: resource.title
+      time: resource.display_time
+      summary: resource.content_short
+      link: resource.uri
+      require: {resource_type: article}
+      exclude_true: [resource.is_paid]
+    enabled: true
+    note: 网站前端公开接口，只取免费文章；非官方接口，格式可能变
+  - id: yicai
+    name: 第一财经
+    category: invest
+    url: https://www.yicai.com/api/ajax/getlatest?page=1&pagesize=20
+    type: json
+    json: {list: "", title: NewsTitle, time: CreateDate, summary: NewsNotes, link: url}
+    enabled: true
+    note: 网站前端公开接口；摘要常与标题相同；非官方接口，格式可能变
+
+  # ---------------- disabled (reason in note) ----------------
+  - id: jiqizhixin
+    name: 机器之心
+    category: ai
+    url: https://www.jiqizhixin.com/rss
+    type: rss
+    enabled: false
+    note: 没有公开 feed，返回“数据服务”推广页，站方引导付费获取数据
+  - id: 36kr
+    name: 36氪
+    category: ai
+    url: https://36kr.com/feed
+    type: rss
+    enabled: false
+    note: 返回火山引擎安全检测页（反爬挑战），不绕过
+  - id: 36kr_finance
+    name: 36氪 财经频道
+    category: invest
+    url: https://36kr.com/information/web_finance/
+    type: html
+    enabled: false
+    note: 返回安全检测页（反爬挑战），不绕过
+  - id: ithome
+    name: IT之家
+    category: ai
+    url: https://www.ithome.com/rss/
+    type: rss
+    enabled: false
+    note: 稳定可用，但以手机/汽车/数码为主，AI 占比低，60 条会淹没 AI 内容
+  - id: sspai
+    name: 少数派
+    category: ai
+    url: https://sspai.com/feed
+    type: rss
+    enabled: false
+    note: 稳定可用，偏效率工具/数码，AI 新闻少
+  - id: ifanr
+    name: 爱范儿
+    category: ai
+    url: https://www.ifanr.com/feed
+    type: rss
+    enabled: false
+    note: 稳定可用，偏消费电子/汽车
+  - id: huggingface
+    name: Hugging Face Blog
+    category: ai
+    url: https://huggingface.co/blog/feed.xml
+    type: rss
+    official: true
+    enabled: false
+    note: 稳定可用；英文、偏技术，无摘要；备选官方源
+  - id: deepmind
+    name: Google DeepMind Blog
+    category: ai
+    url: https://deepmind.google/blog/rss.xml
+    type: rss
+    official: true
+    enabled: false
+    note: 稳定可用；英文，延迟 1.6-3.3s；备选官方源
+  - id: google_ai
+    name: Google Blog · AI
+    category: ai
+    url: https://blog.google/technology/ai/rss/
+    type: rss
+    official: true
+    enabled: false
+    note: 稳定可用；英文，与 DeepMind 内容重叠
+  - id: google_research
+    name: Google Research Blog
+    category: ai
+    url: https://research.google/blog/rss/
+    type: rss
+    official: true
+    enabled: false
+    note: 稳定可用；英文学术向，无摘要
+  - id: arxiv_csai
+    name: arXiv cs.AI
+    category: ai
+    url: https://rss.arxiv.org/rss/cs.AI
+    type: rss
+    enabled: false
+    note: 周末为空（skipDays），论文太学术，不适合小红书选题
+  - id: hnrss_front
+    name: Hacker News 首页 (hnrss)
+    category: ai
+    url: https://hnrss.org/frontpage
+    type: rss
+    enabled: false
+    note: 第三方服务，测试中出现过超时；英文综合科技
+  - id: hn_front
+    name: Hacker News 首页
+    category: ai
+    url: https://news.ycombinator.com/rss
+    type: rss
+    enabled: false
+    note: 可用但英文、无摘要、话题泛
+  - id: wallstreetcn_live
+    name: 华尔街见闻 快讯
+    category: invest
+    url: https://api-one-wscn.awtmt.com/apiv1/content/lives?channel=global-channel&limit=20
+    type: json
+    json: {list: data.items, title: title, time: display_time, summary: content_text, link: uri}
+    enabled: false
+    note: 可用；7x24 快讯碎片化，选题价值低，已启用同站文章流
+  - id: sina_finance_roll
+    name: 新浪财经 滚动
+    category: invest
+    url: https://feed.mix.sina.com.cn/api/roll/get?pageid=153&lid=2516&k=&num=30&page=1
+    type: json
+    json: {list: result.data, title: title, time: ctime, summary: intro, link: url}
+    enabled: false
+    note: 可用；大量港股评级、个股公告，噪音多
+  - id: eastmoney_724
+    name: 东方财富 7x24
+    category: invest
+    url: https://np-weblist.eastmoney.com/comm/web/getFastNewsList?client=web&biz=web_724&fastColumn=102&sortEnd=&pageSize=30&req_trace=1
+    type: json
+    json: {list: data.fastNewsList, title: title, time: showTime, summary: summary}
+    enabled: false
+    note: 可用；快讯碎片化，个股公告多；接口不带文章链接
+  - id: eastmoney_zqyw
+    name: 东方财富 证券要闻
+    category: invest
+    url: https://finance.eastmoney.com/a/czqyw.html
+    type: html
+    enabled: false
+    note: 可用；HTML 解析脆弱，标题党多；没有解析器
+  - id: caixin
+    name: 财新 经济频道
+    category: invest
+    url: https://economy.caixin.com/
+    type: html
+    enabled: false
+    note: 正文付费，只能拿标题；HTML 混有导航链接；没有解析器
+  - id: ftchinese
+    name: FT中文网 今日焦点
+    category: invest
+    url: https://www.ftchinese.com/rss/feed
+    type: rss
+    enabled: false
+    note: 可用、中文、有摘要；部分文章付费，偏国际评论；需要国际视角时可开
+  - id: ftchinese_news
+    name: FT中文网 /rss/news
+    category: invest
+    url: https://www.ftchinese.com/rss/news
+    type: rss
+    enabled: false
+    note: 最新一条已 13.5 天，不再更新，用 /rss/feed
+  - id: people_finance
+    name: 人民网 财经
+    category: invest
+    url: http://www.people.com.cn/rss/finance.xml
+    type: rss
+    enabled: false
+    note: 停更，最新条目 2025-06-05
+  - id: pbc_news
+    name: 中国人民银行 新闻发布
+    category: invest
+    url: http://www.pbc.gov.cn/goutongjiaoliu/113456/113469/index.html
+    type: html
+    official: true
+    enabled: false
+    note: robots.txt 只允许 Baiduspider，其余 Disallow，遵守不抓
+  - id: gov_policy
+    name: 中国政府网 最新政策
+    category: invest
+    url: https://www.gov.cn/zhengce/zuixin/ZUIXINZHENGCE.json
+    type: json
+    json: {list: "", title: TITLE, time: DOCRELPUBTIME, link: URL}
+    official: true
+    enabled: false
+    note: 可用，但多为党政/法规类，金融相关少，单次 268KB
+  - id: rsshub_36kr
+    name: RSSHub 36氪快讯
+    category: ai
+    url: https://rsshub.app/36kr/newsflashes
+    type: rss
+    enabled: false
+    note: 公共实例 HTTP 403
+  - id: rsshub_wallstreetcn
+    name: RSSHub 华尔街见闻
+    category: invest
+    url: https://rsshub.app/wallstreetcn/live/global
+    type: rss
+    enabled: false
+    note: 公共实例 HTTP 403

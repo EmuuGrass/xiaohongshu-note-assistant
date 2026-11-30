@@ -1,0 +1,14 @@
+{% extends "_shared/layout.html" %}
+{% block deco %}
+<div class="deco bignum" style="top:150px;right:40px;font-size:420px;letter-spacing:0">结</div>
+{% endblock %}
+{% block content %}{% import "_shared/macros.html" as m %}
+<div class="mast"><span>AI × INVEST&nbsp;&nbsp;NO.{{ "%02d"|format(style.issue_no) }}</span>{{ m.page_no(index, total) }}</div>
+<div class="redrule"></div>
+<div class="s-label">SUMMARY</div>
+<div class="s-title serif fit vcenter" data-min="44" data-name="标题"><div>{{ slide.heading }}</div></div>
+{{ m.bullets(slide.bullets, "num2", "s-list") }}
+{% if slide.footer %}<div class="s-cta fit vcenter" data-min="28" data-name="引导语"><div>{{ slide.footer }}</div></div>{% endif %}
+{{ m.disclaimer(style) }}
+{{ m.footer(style, index, total) }}
+{% endblock %}

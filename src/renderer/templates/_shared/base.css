@@ -1,0 +1,27 @@
+/* Shared by every style. Only Windows system fonts (no web fonts). */
+:root {
+  --sans: "Microsoft YaHei", "微软雅黑", "Segoe UI Emoji", "Segoe UI Symbol", sans-serif;
+  --serif: "SimSun", "宋体", "Songti SC", "Segoe UI Emoji", serif;
+  --kai: "KaiTi", "楷体", "Segoe UI Emoji", serif;
+  --mono: Consolas, "Microsoft YaHei", "Segoe UI Emoji", monospace;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 1080px; height: 1440px; overflow: hidden; }
+body { font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+.page { position: relative; width: 1080px; height: 1440px; overflow: hidden; }
+.deco { position: absolute; pointer-events: none; z-index: 0; }
+.page > :not(.deco) { z-index: 1; }
+
+/* Auto-fit contract: every text box is a fixed-size .fit element (see AUTO_FIT_JS in renderer.py). */
+.fit { overflow: hidden; word-break: break-all; overflow-wrap: anywhere; }
+.vcenter { display: flex; flex-direction: column; justify-content: safe center; }
+.oneline { white-space: nowrap; text-overflow: ellipsis; }
+
+/* :where() keeps these at zero specificity so each style.css can override them. */
+:where(ul.bl) { list-style: none; }
+:where(ul.bl) li { display: flex; align-items: flex-start; }
+:where(ul.bl) li:last-child { margin-bottom: 0 !important; }
+:where(ul.bl) .mk { flex: none; }
+:where(ul.bl) .tx { flex: 1; min-width: 0; }
+:where(.tagbox) { display: flex; flex-wrap: wrap; align-content: flex-start; }
+:where(.tagbox) .tag { white-space: nowrap; }

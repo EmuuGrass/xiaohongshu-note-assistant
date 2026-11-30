@@ -1,0 +1,35 @@
+# Account profile used by prompts, compliance rules and the image templates.
+#
+# 这是示例配置，内容都是通用示例。用之前复制一份为 config/account.yaml，再按自己的账号修改：
+#     Copy-Item config\account.example.yaml config\account.yaml
+# config/account.yaml 已被 .gitignore 忽略，你自己的账号名、违禁词等不会被提交。
+account_name: "AI理财笔记"
+niche: "AI与投资"
+target_audience: "25-40岁对AI工具和个人理财感兴趣的上班族/学生"
+tone: "理性、真诚、通俗易懂，像朋友分享学习笔记，不夸张、不制造焦虑"
+content_pillars:
+  - "AI工具实操：用AI做信息整理、研报阅读和投资笔记"
+  - "投资认知：复利、资产配置、风险与收益的基础概念"
+  - "AI行业观察：大模型、算力和应用的产业趋势科普"
+  - "理财习惯：记账、预算、定投纪律和情绪管理"
+  - "避坑指南：识别理财骗局、荐股群和夸大宣传"
+banned_words:
+  - "内幕消息"
+  - "荐股群"
+  - "带单"
+  - "喊单"
+  - "老师带你赚钱"
+  - "加微信"
+  - "私信领取"
+disclaimer: "内容仅为个人学习分享，不构成任何投资建议。投资有风险，入市需谨慎。"
+llm_compliance_check: false
+style:
+  brand: "AI理财笔记"
+  # Not used by the 6 built-in image styles (each has its own palette); kept for compatibility.
+  accent_color: "#3B82F6"
+  footer: "用AI学理财 · 理性看投资"
+  # Default image style for new drafts: cream_notebook | minimal_magazine | morandi | tech_dark |
+  # macaron_sticker | finance_paper. A draft can pick its own style on the 草稿 page.
+  default_style: cream_notebook
+  # Masthead of the finance_paper style; empty = derived from brand ("AI理财笔记" -> "理财笔记财经周刊").
+  masthead: ""

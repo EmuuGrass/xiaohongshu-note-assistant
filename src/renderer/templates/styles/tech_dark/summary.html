@@ -1,0 +1,12 @@
+{% extends "_shared/layout.html" %}
+{% block deco %}{% import "styles/tech_dark/_parts.html" as p %}
+{{ p.terminal("s-term", "summary.md") }}
+{% endblock %}
+{% block content %}{% import "_shared/macros.html" as m %}{% import "styles/tech_dark/_parts.html" as p %}
+{{ p.top(index, total) }}
+<div class="s-title fit vcenter" data-min="44" data-name="标题"><div>{{ m.title_text(slide.heading, "grad") }}</div></div>
+{{ m.bullets(slide.bullets, "check", "s-list") }}
+{% if slide.footer %}<div class="s-cta fit vcenter" data-min="28" data-name="引导语"><div><span class="grad">{{ slide.footer }}</span></div></div>{% endif %}
+{{ m.disclaimer(style) }}
+{{ m.footer(style, index, total) }}
+{% endblock %}

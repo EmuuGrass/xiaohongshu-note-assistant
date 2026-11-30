@@ -1,0 +1,18 @@
+{% extends "_shared/layout.html" %}
+{% block deco %}
+<div class="deco blk yellow s-block"></div>
+<div class="deco blk white s-box"></div>
+<div class="deco blk lav s-ctablk"></div>
+<svg class="deco" style="top:150px;left:890px;width:110px;height:110px;transform:rotate(-10deg)" viewBox="0 0 100 100">
+  <path d="M50 4 L58 40 L96 50 L58 60 L50 96 L42 60 L4 50 L42 40 Z" fill="#B5EAD7" stroke="#111" stroke-width="6" stroke-linejoin="round"/>
+</svg>
+{% endblock %}
+{% block content %}{% import "_shared/macros.html" as m %}
+<div class="chip mint oneline" style="top:76px;left:80px;max-width:440px">{{ style.brand }}</div>
+{{ m.page_no(index, total) }}
+<div class="s-title fit vcenter" data-min="44" data-name="标题"><div>{{ slide.heading }}</div></div>
+{{ m.bullets(slide.bullets, "check", "s-list") }}
+{% if slide.footer %}<div class="s-cta fit vcenter" data-min="26" data-name="引导语"><div>{{ slide.footer }}</div></div>{% endif %}
+{{ m.disclaimer(style) }}
+{{ m.footer(style, index, total) }}
+{% endblock %}

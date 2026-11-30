@@ -1,0 +1,16 @@
+{% extends "_shared/layout.html" %}
+{% block deco %}{% import "styles/cream_notebook/_parts.html" as p %}
+<div class="deco tape" style="top:44px;left:330px;width:420px;transform:rotate(-4deg)"></div>
+{{ p.star(236, 96, 14) }}
+<svg class="deco" style="top:1210px;left:860px;width:140px;height:60px" viewBox="0 0 140 60">
+  <path d="M6 32 Q 30 8 54 32 T 102 32 T 134 32" fill="none" stroke="#F5C9A8" stroke-width="6" stroke-linecap="round"/>
+</svg>
+{% endblock %}
+{% block content %}{% import "_shared/macros.html" as m %}{% import "styles/cream_notebook/_parts.html" as p %}
+{{ p.label(style) }}
+{{ m.page_no(index, total) }}
+<div class="c-title fit vcenter" data-min="56" data-name="封面标题"><div>{{ m.title_text(slide.heading) }}</div></div>
+{% if slide.subheading %}<div class="c-sub fit" data-min="28" data-name="副标题">{{ slide.subheading }}</div>{% endif %}
+{% if slide.bullets %}{{ m.tags(slide.bullets, "c-tags") }}{% endif %}
+{{ m.footer(style, index, total) }}
+{% endblock %}

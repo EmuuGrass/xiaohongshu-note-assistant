@@ -1,0 +1,40 @@
+# --- 密钥 / 本地配置 ---
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+config/account.yaml
+
+# --- 运行时数据、浏览器资料、日志 ---
+data/
+logs/
+browser-profile/
+*.log
+*.db
+*.sqlite
+*.sqlite3
+
+# --- Python ---
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# --- 编辑器 / 系统 ---
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# --- 证书 / 私钥 ---
+*.pem
+*.key
+id_rsa*
+
+# --- 本地工作记录（方案、评审、验证报告）---
+.agents/

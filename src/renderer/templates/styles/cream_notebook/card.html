@@ -1,0 +1,14 @@
+{% extends "_shared/layout.html" %}
+{% block deco %}{% import "styles/cream_notebook/_parts.html" as p %}
+<div class="deco tape" style="top:40px;left:70px;width:300px;transform:rotate(-7deg)"></div>
+<div class="deco tape" style="top:52px;right:60px;width:200px;transform:rotate(5deg);background-color:rgba(255,226,122,0.6)"></div>
+{{ p.star(230, 100, -10, 76) }}
+{% endblock %}
+{% block content %}{% import "_shared/macros.html" as m %}{% import "styles/cream_notebook/_parts.html" as p %}
+{{ p.label(style) }}
+{{ m.page_no(index, total) }}
+{% if slide.subheading %}<div class="k-kicker fit oneline" data-min="24" data-name="小标题">{{ slide.subheading }}</div>{% endif %}
+<div class="k-title fit vcenter" data-min="44" data-name="标题"><div>{{ m.title_text(slide.heading) }}</div></div>
+{{ m.bullets(slide.bullets, "circled", "k-list") }}
+{{ m.footer(style, index, total) }}
+{% endblock %}

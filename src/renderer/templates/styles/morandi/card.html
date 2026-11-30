@@ -1,0 +1,14 @@
+{% extends "_shared/layout.html" %}
+{% block deco %}
+<div class="deco inner"></div>
+<div class="deco circle" style="top:-120px;left:840px;width:320px;height:320px;background:#C9A9A6"></div>
+<div class="deco circle" style="top:1250px;left:930px;width:180px;height:180px;background:#9CAF88;opacity:0.4"></div>
+{% endblock %}
+{% block content %}{% import "_shared/macros.html" as m %}
+{% if slide.subheading %}<div class="pill fit oneline" data-min="22" data-name="小标题">{{ slide.subheading }}</div>
+{% else %}<div class="pill oneline">{{ style.brand }}</div>{% endif %}
+{{ m.page_no(index, total) }}
+<div class="k-title fit vcenter" data-min="44" data-name="标题"><div>{{ slide.heading }}</div></div>
+{{ m.bullets(slide.bullets, "num", "k-list") }}
+{{ m.footer(style, index, total) }}
+{% endblock %}

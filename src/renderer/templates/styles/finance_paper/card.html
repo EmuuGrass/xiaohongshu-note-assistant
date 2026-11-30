@@ -1,0 +1,12 @@
+{% extends "_shared/layout.html" %}
+{% block deco %}
+<div class="deco thin" style="top:544px"></div>
+{% endblock %}
+{% block content %}{% import "_shared/macros.html" as m %}{% import "styles/finance_paper/_parts.html" as p %}
+{{ p.head(style, index, total, True) }}
+{% if slide.subheading %}<div class="k-kicker fit oneline" data-min="22" data-name="小标题">{{ slide.subheading }}</div>{% endif %}
+<div class="k-title fit vcenter" data-min="44" data-name="标题"><div>{{ slide.heading }}</div></div>
+{% set rows = ((slide.bullets|length) + 1) // 2 %}
+{{ m.bullets(slide.bullets, "num2", "k-cols", style="grid-template-rows:repeat(%d, auto)"|format(rows if rows > 0 else 1)) }}
+{{ m.footer(style, index, total) }}
+{% endblock %}

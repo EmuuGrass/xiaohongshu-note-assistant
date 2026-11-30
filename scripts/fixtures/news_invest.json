@@ -1,0 +1,15 @@
+{"code": 20000, "data": {"items": [
+  {"resource_type": "article", "resource": {"title": "央行宣布下调存款准备金率", "display_time": __TS_H1__,
+    "content_short": "<p>央行宣布下调金融机构存款准备金率0.5个百分点。</p>", "uri": "https://example.com/invest/1", "is_paid": false}},
+  {"resource_type": "article", "resource": {"title": "付费文章不应入库", "display_time": __TS_H2__,
+    "content_short": "paid", "uri": "https://example.com/invest/paid", "is_paid": true}},
+  {"resource_type": "live", "resource": {"title": "快讯不应入库", "display_time": __TS_H2__,
+    "uri": "https://example.com/invest/live"}},
+  {"resource_type": "ad", "resource": {"id": 1}},
+  {"resource_type": "article", "resource": {"title": "统计局发布11月PMI数据！", "display_time": __TS_H3__,
+    "content_short": "11月制造业采购经理指数回升。", "uri": "https://example.com/invest/2", "is_paid": false}},
+  {"resource_type": "article", "resource": {"title": "上市公司三季报披露收官", "display_time": __TS_H20__,
+    "content_short": "上市公司三季报披露收官", "uri": "https://example.com/invest/3", "is_paid": false}},
+  {"resource_type": "article", "resource": {"title": "六天前的财经旧闻", "display_time": __TS_H144__,
+    "content_short": "只在回看窗口放宽到 7 天时出现。", "uri": "https://example.com/invest/4", "is_paid": false}}
+]}}

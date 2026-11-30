@@ -1,0 +1,6 @@
+{% macro head(style, index, total, small=False) -%}{% import "_shared/macros.html" as m %}
+<div class="masthead{{ ' small' if small }}">{{ style.masthead }}</div>
+<div class="dbl" style="top:{{ 152 if small else 172 }}px"></div>
+<div class="dateline" style="top:{{ 180 if small else 200 }}px"><span class="kick">AI × 投资 · 第{{ "%02d"|format(style.issue_no) }}期</span>{{ m.page_no(index, total) }}</div>
+<div class="thin" style="top:{{ 234 if small else 254 }}px;height:1px"></div>
+{%- endmacro %}

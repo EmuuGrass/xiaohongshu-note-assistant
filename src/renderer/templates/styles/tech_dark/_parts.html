@@ -1,0 +1,9 @@
+{% macro terminal(cls="", title="notes.md") -%}
+<div class="deco term {{ cls }}"><div class="bar"></div>
+  <span class="dot" style="left:32px;background:#F87171"></span><span class="dot" style="left:64px;background:#FBBF24"></span><span class="dot" style="left:96px;background:#34D399"></span>
+  <span class="ttl">{{ title }}</span></div>
+{%- endmacro %}
+
+{% macro top(index, total) -%}{% import "_shared/macros.html" as m %}
+<div class="top"><span class="kick">// AI × INVEST</span>{{ m.page_no(index, total) }}</div>
+{%- endmacro %}

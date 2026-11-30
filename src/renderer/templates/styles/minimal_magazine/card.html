@@ -1,0 +1,13 @@
+{% extends "_shared/layout.html" %}
+{% block deco %}
+<div class="deco bignum" style="top:150px;right:30px;font-size:520px">{{ "%02d"|format(index) }}</div>
+<div class="deco blackrule" style="top:524px"></div>
+{% endblock %}
+{% block content %}{% import "_shared/macros.html" as m %}
+<div class="mast"><span>AI × INVEST&nbsp;&nbsp;NO.{{ "%02d"|format(style.issue_no) }}</span>{{ m.page_no(index, total) }}</div>
+<div class="redrule"></div>
+{% if slide.subheading %}<div class="k-kicker fit oneline" data-min="24" data-name="小标题">{{ slide.subheading }}</div>{% endif %}
+<div class="k-title serif fit vcenter" data-min="44" data-name="标题"><div>{{ slide.heading }}</div></div>
+{{ m.bullets(slide.bullets, "num2", "k-list") }}
+{{ m.footer(style, index, total) }}
+{% endblock %}

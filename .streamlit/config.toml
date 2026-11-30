@@ -1,0 +1,4 @@
+# Local-only: the UI has no login, and it can spend the DeepSeek key and drive the
+# logged-in 小红书 browser profile. Do not expose it on the network.
+[server]
+address = "127.0.0.1"

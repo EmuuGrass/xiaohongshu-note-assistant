@@ -1,0 +1,11 @@
+openai>=1.50
+streamlit>=1.40
+playwright>=1.48
+pydantic>=2.7
+python-dotenv>=1.0
+PyYAML>=6.0
+Jinja2>=3.1
+psutil>=5.9
+Pillow>=10
+feedparser>=6.0
+requests>=2.31

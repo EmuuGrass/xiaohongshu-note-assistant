@@ -1,0 +1,43 @@
+{# Shared building blocks. Every style keeps the data-name values used by render warnings. #}
+
+{% macro page_no(index, total, cls="pno") -%}
+<span class="{{ cls }}"><b>{{ "%02d"|format(index) }}</b>/{{ "%02d"|format(total) }}</span>
+{%- endmacro %}
+
+{# Title with an optional highlighted key part (see renderer.title_parts). #}
+{% macro title_text(heading, hl_cls="hl") -%}
+{%- set head, key = heading|title_parts -%}
+{%- if head %}{{ head }}{% endif %}<span class="{{ hl_cls }}">{{ key }}</span>
+{%- endmacro %}
+
+{% macro bullets(items, marker="num", cls="", name="要点", min=30, style="") -%}
+<ul class="bl fit {{ cls }}" data-min="{{ min }}" data-name="{{ name }}"{% if style %} style="{{ style }}"{% endif %}>
+  {%- for b in items %}
+  <li><span class="mk mk-{{ marker }}">
+    {%- if marker == "num" %}{{ loop.index }}
+    {%- elif marker == "num2" %}{{ "%02d"|format(loop.index) }}
+    {%- elif marker == "circled" %}{{ "①②③④⑤⑥⑦⑧⑨⑩"[loop.index0] if loop.index <= 10 else loop.index }}
+    {%- elif marker == "prompt" %}&gt;
+    {%- elif marker == "check" %}<i></i>
+    {%- else %}<i></i>{% endif -%}
+  </span><span class="tx">{{ b }}</span></li>
+  {%- endfor %}
+</ul>
+{%- endmacro %}
+
+{% macro tags(items, cls="", prefix="# ", min=24) -%}
+<div class="tagbox fit {{ cls }}" data-min="{{ min }}" data-name="标签">
+  {%- for t in items[:3] %}<span class="tag">{{ prefix }}{{ t }}</span>{% endfor -%}
+</div>
+{%- endmacro %}
+
+{% macro disclaimer(style, cls="") -%}
+{% if style.disclaimer %}<div class="disc fit {{ cls }}" data-min="18" data-name="免责声明">{{ style.disclaimer }}</div>{% endif %}
+{%- endmacro %}
+
+{% macro footer(style, index, total, cls="") -%}
+<div class="foot {{ cls }}">
+  <span class="foot-text">{{ style.footer }}</span>
+  <span class="foot-brand">{{ style.brand }}</span>
+</div>
+{%- endmacro %}

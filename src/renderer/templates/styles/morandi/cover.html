@@ -1,0 +1,16 @@
+{% extends "_shared/layout.html" %}
+{% block deco %}
+<div class="deco inner"></div>
+<div class="deco circle" style="top:-60px;left:760px;width:380px;height:380px;background:#C9A9A6"></div>
+<div class="deco circle" style="top:210px;left:930px;width:150px;height:150px;background:#9CAF88"></div>
+<div class="deco circle" style="top:1220px;left:-70px;width:220px;height:220px;background:#9CAF88;opacity:0.35"></div>
+<div class="deco c-line"></div>
+{% endblock %}
+{% block content %}{% import "_shared/macros.html" as m %}
+<div class="pill oneline">{{ style.brand }}</div>
+{{ m.page_no(index, total) }}
+<div class="c-title fit vcenter" data-min="56" data-name="封面标题"><div>{{ slide.heading }}</div></div>
+{% if slide.subheading %}<div class="c-sub fit" data-min="28" data-name="副标题">{{ slide.subheading }}</div>{% endif %}
+{% if slide.bullets %}{{ m.tags(slide.bullets, "c-tags", "") }}{% endif %}
+{{ m.footer(style, index, total) }}
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "_shared/layout.html" %}
+{% block deco %}{% import "styles/tech_dark/_parts.html" as p %}
+<div class="deco gbar" style="top:508px;left:84px;width:160px"></div>
+{{ p.terminal("", "step_%02d.md"|format(index - 1)) }}
+{% endblock %}
+{% block content %}{% import "_shared/macros.html" as m %}{% import "styles/tech_dark/_parts.html" as p %}
+{{ p.top(index, total) }}
+{% if slide.subheading %}<div class="k-kicker fit oneline" data-min="22" data-name="小标题">{{ slide.subheading }}</div>{% endif %}
+<div class="k-title fit vcenter" data-min="44" data-name="标题"><div>{{ slide.heading }}</div></div>
+{{ m.bullets(slide.bullets, "prompt", "k-list") }}
+{{ m.footer(style, index, total) }}
+{% endblock %}

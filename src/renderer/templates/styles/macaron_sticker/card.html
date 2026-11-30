@@ -1,0 +1,13 @@
+{% extends "_shared/layout.html" %}
+{% block deco %}
+<div class="deco blk yellow k-block"></div>
+<div class="deco dots" style="top:60px;left:600px;width:180px;height:110px"></div>
+{% endblock %}
+{% block content %}{% import "_shared/macros.html" as m %}
+{% if slide.subheading %}<div class="chip lav k-kicker fit oneline" data-min="22" data-name="小标题">{{ slide.subheading }}</div>
+{% else %}<div class="chip lav k-kicker oneline">{{ style.brand }}</div>{% endif %}
+{{ m.page_no(index, total) }}
+<div class="k-title fit vcenter" data-min="44" data-name="标题"><div>{{ slide.heading }}</div></div>
+{{ m.bullets(slide.bullets, "num", "k-list") }}
+{{ m.footer(style, index, total) }}
+{% endblock %}

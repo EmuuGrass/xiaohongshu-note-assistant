@@ -1,0 +1,15 @@
+{% extends "_shared/layout.html" %}
+{% block deco %}
+<div class="deco gbar" style="top:862px;left:84px;width:220px"></div>
+<svg class="deco" style="top:150px;left:640px;width:400px;height:120px" viewBox="0 0 400 120">
+  <g fill="#7C3AED" opacity="0.55"><circle cx="20" cy="20" r="5"/><circle cx="80" cy="20" r="5"/><circle cx="140" cy="20" r="5"/><circle cx="200" cy="20" r="5"/>
+  <circle cx="50" cy="70" r="5"/><circle cx="110" cy="70" r="5"/><circle cx="170" cy="70" r="5"/><circle cx="230" cy="70" r="5"/></g>
+</svg>
+{% endblock %}
+{% block content %}{% import "_shared/macros.html" as m %}{% import "styles/tech_dark/_parts.html" as p %}
+{{ p.top(index, total) }}
+<div class="c-title fit vcenter" data-min="56" data-name="封面标题"><div>{{ m.title_text(slide.heading, "grad") }}</div></div>
+{% if slide.subheading %}<div class="c-sub fit" data-min="28" data-name="副标题">{{ slide.subheading }}</div>{% endif %}
+{% if slide.bullets %}{{ m.tags(slide.bullets, "c-tags", "#") }}{% endif %}
+{{ m.footer(style, index, total) }}
+{% endblock %}

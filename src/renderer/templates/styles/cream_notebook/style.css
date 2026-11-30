@@ -1,0 +1,71 @@
+/* 奶油手账 cream_notebook: grid paper, washi tape, highlighter, ①②③ bullets. */
+.page {
+  background-color: #FFF8EC;
+  background-image:
+    linear-gradient(#EFE2C8 2px, transparent 2px),
+    linear-gradient(90deg, #EFE2C8 2px, transparent 2px);
+  background-size: 72px 72px;
+  background-position: 34px 34px;
+  color: #4A3426;
+}
+.tape { height: 84px; background: rgba(245, 201, 168, 0.78);
+  background-image: repeating-linear-gradient(90deg, rgba(255,255,255,0.22) 0 14px, transparent 14px 28px);
+  clip-path: polygon(0 8%, 3% 0, 6% 10%, 9% 0, 91% 0, 94% 10%, 97% 0, 100% 8%, 100% 92%, 97% 100%, 94% 90%,
+                     91% 100%, 9% 100%, 6% 90%, 3% 100%, 0 92%); }
+.star { width: 96px; height: 96px; }
+.label { position: absolute; top: 150px; left: 84px; height: 52px; line-height: 52px;
+  font-family: var(--kai); font-size: 36px; color: #A0785A; white-space: nowrap; }
+.label .pen { display: inline-block; width: 30px; height: 30px; margin-left: 10px; vertical-align: -3px; }
+.pno { position: absolute; top: 146px; right: 84px; height: 60px; line-height: 52px; padding: 0 20px;
+  border: 3px dashed #D7B894; border-radius: 30px; font-size: 28px; font-weight: 700; color: #A0785A;
+  background: rgba(255, 248, 236, 0.9); letter-spacing: 1px; }
+.pno b { color: #E58A3A; font-size: 34px; }
+.hl { background: linear-gradient(transparent 52%, #FFE27A 52%, #FFE27A 90%, transparent 90%);
+  -webkit-box-decoration-break: clone; box-decoration-break: clone; padding: 0 0.08em; }
+
+/* cover */
+.c-title { position: absolute; top: 290px; left: 84px; right: 84px; height: 540px;
+  font-size: 108px; font-weight: 800; line-height: 1.32; letter-spacing: 3px; color: #4A3426; }
+.c-sub { position: absolute; top: 870px; left: 84px; right: 84px; height: 130px;
+  font-size: 42px; line-height: 1.5; color: #6B5444; padding-left: 36px; }
+.c-sub::before { content: ""; position: absolute; left: 0; top: 0.2em; width: 10px; height: 1.1em;
+  border-radius: 5px; background: #F5C9A8; }
+.c-tags { position: absolute; top: 1050px; left: 84px; right: 84px; height: 150px; font-size: 32px; gap: 22px; }
+.c-tags .tag { padding: 0.34em 0.9em; border-radius: 12px; color: #8A5E3B; background: #FDE7CF;
+  border: 3px solid #F5C9A8; font-weight: 700; }
+
+/* card */
+.k-kicker { position: absolute; top: 236px; left: 84px; max-width: 800px; height: 64px; line-height: 64px;
+  padding: 0 28px; font-size: 32px; font-weight: 700; color: #6B4A33; background: rgba(245, 201, 168, 0.85);
+  transform: rotate(-1.2deg); transform-origin: left center; border-radius: 6px; }
+.k-title { position: absolute; top: 330px; left: 84px; right: 84px; height: 210px;
+  font-size: 74px; font-weight: 800; line-height: 1.32; color: #4A3426; }
+.k-list { position: absolute; top: 590px; left: 84px; right: 84px; height: 650px;
+  font-size: 44px; line-height: 1.55; color: #6B5444; }
+.k-list li { gap: 0.4em; margin-bottom: 0.5em; padding-bottom: 0.35em; border-bottom: 3px dashed #E8D3B4; }
+.mk-circled { color: #E58A3A; font-weight: 800; font-size: 1.1em; line-height: 1.42; }
+
+/* summary */
+.s-title { position: absolute; top: 236px; left: 84px; right: 84px; height: 150px;
+  font-size: 84px; font-weight: 800; line-height: 1.3; color: #4A3426; }
+.s-paper { position: absolute; top: 420px; left: 64px; right: 64px; height: 570px;
+  background: rgba(255, 255, 255, 0.82); border: 3px solid #EAD3B2; border-radius: 28px;
+  box-shadow: 0 10px 0 rgba(234, 211, 178, 0.6); }
+.s-list { position: absolute; top: 466px; left: 112px; right: 112px; height: 478px;
+  font-size: 42px; line-height: 1.55; color: #6B5444; }
+.s-list li { gap: 0.5em; margin-bottom: 0.55em; }
+.mk-check i { display: block; position: relative; width: 1.05em; height: 1.05em; margin-top: 0.22em;
+  border: 0.09em solid #E58A3A; border-radius: 0.25em; }
+.mk-check i::after { content: ""; position: absolute; left: 0.3em; top: 0.06em; width: 0.28em; height: 0.56em;
+  border-right: 0.12em solid #E58A3A; border-bottom: 0.12em solid #E58A3A; transform: rotate(45deg); }
+.s-cta { position: absolute; top: 1024px; left: 84px; right: 84px; height: 116px;
+  font-family: var(--kai); font-size: 46px; font-weight: 700; line-height: 1.35; color: #C0652A; }
+.disc { position: absolute; top: 1160px; left: 84px; right: 84px; height: 100px;
+  font-size: 24px; line-height: 1.55; color: #A0785A; }
+
+/* footer */
+.foot { position: absolute; left: 84px; right: 84px; top: 1300px; height: 70px; padding-top: 18px;
+  border-top: 3px dashed #D7B894; display: flex; justify-content: space-between; align-items: center;
+  font-size: 26px; color: #A0785A; }
+.foot-text { max-width: 640px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.foot-brand { font-weight: 800; color: #4A3426; }
