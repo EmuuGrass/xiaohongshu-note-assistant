@@ -58,3 +58,7 @@
   font-size: 26px; color: #4A4038; }
 .foot-text { order: 2; max-width: 620px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .foot-brand { order: 1; font-family: var(--serif); font-size: 32px; font-weight: 700; color: #1A1A1A; letter-spacing: 2px; }
+
+/* **重点词** in bullets */
+.tx strong { font-weight: 900; color: #990F3D; -webkit-text-stroke: 0.03em currentColor;  /* SimSun has no bold face */
+  background: linear-gradient(transparent 66%, rgba(153, 15, 61, 0.22) 66%); }

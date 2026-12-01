@@ -29,10 +29,12 @@ from src.news.models import CATEGORY_LABELS
 from src.renderer.styles import STYLES, resolve_style
 from src.storage import database
 from src.storage.status import (
-    APPROVED, AWAITING, DRAFT, EDITABLE, FILLABLE, LABELS, TransitionError,
+    APPROVED, AWAITING, DRAFT, EDITABLE, FAILED, FILLABLE, FILLING, LABELS, NEEDS_LOGIN, PUBLISHED,
+    TransitionError,
 )
 
 PAGES = ["选题", "草稿", "风格预览", "账号与浏览器"]
+PAGE_ICONS = {"选题": "💡", "草稿": "📝", "风格预览": "🎨", "账号与浏览器": "👤"}
 LOGIN_LABELS = {"logged_in": "已登录", "not_logged_in": "未登录", "unknown": "未知"}
 ACTION_LABELS = {"login": "登录", "check_login": "检查登录", "fill": "填写草稿"}
 SEVERITY_LABELS = {"error": "错误", "warning": "警告", "info": "提示"}
@@ -161,14 +163,17 @@ if "nav_to" in st.session_state:
 
 settings = get_settings()
 with st.sidebar:
-    st.title("小红书AI投资图文助手")
-    page = st.radio("页面", PAGES, key="page")
+    st.markdown("## 📕 小红书助手")
+    st.caption("AI 投资图文 · 选题 → 草稿 → 填写")
+    page = st.radio("页面", PAGES, key="page", format_func=lambda p: f"{PAGE_ICONS[p]}　{p}",
+                    label_visibility="collapsed")
+    st.divider()
     if settings.llm_mock:
         st.info("MOCK模式：不调用DeepSeek，使用内置示例内容")
     elif not settings.deepseek_api_key:
         st.warning("未配置 DEEPSEEK_API_KEY：请在 .env 中填写，或设置 LLM_MOCK=1 使用示例内容")
     st.caption(f"模型：{settings.deepseek_model}")
-    st.caption("v1 为发布前确认：本工具只填写内容，不会点击「发布」。")
+    st.caption("本工具只填写内容，不会点击「发布」，发布前请自行检查。")
 
 
 # ---------- 选题 ----------
@@ -300,9 +305,8 @@ def _manual_topic_form() -> None:
 
 def page_topics() -> None:
     st.header("选题")
-    _manual_topic_form()
     theme = st.text_input("主题（可选）", placeholder="例如：用AI工具做基金定投复盘；留空则按内容支柱自动选题")
-    n = st.slider("选题数量", 5, 10, 8)
+    n = st.slider("选题数量", 1, 10, 8)
     use_news = st.checkbox("参考最近资讯", key="use_news",
                            help="把最近的AI/财经资讯标题和摘要交给模型做选题灵感，生成科普选题，不评论个股涨跌")
     categories: list[str] = []
@@ -347,24 +351,42 @@ def page_topics() -> None:
             except LLMError as e:
                 st.error(f"生成失败：{e}")
 
-    topics = database.list_topics(30)
-    if not topics:
+    all_topics = database.list_topics(50)
+    if not all_topics:
         st.info("还没有选题，点击「生成选题」开始。")
         return
-    st.subheader("最近的选题")
-    st.dataframe(
-        [{"ID": t["id"], "选题": t["title"], "角度": t["angle"], "支柱": t["pillar"],
-          "参考资讯": f"{len(t['news_refs'])} 条" if t["news_refs"] else "", "已使用": "是" if t["used"] else ""} for t in topics],
-        hide_index=True,
-    )
+    st.divider()
+    head, flt = st.columns([3, 1])
+    head.subheader("最近的选题")
+    hide_used = flt.toggle("隐藏已使用", key="hide_used_topics")
+    topics = [t for t in all_topics if not (hide_used and t["used"])]
+    if not topics:
+        st.info("最近的选题都已使用过，关闭「隐藏已使用」可以查看，或生成新的选题。")
+        return
     by_id = {t["id"]: t for t in topics}
-    tid = st.radio("选择一个选题", list(by_id), format_func=lambda i: f"#{i} {by_id[i]['title']}")
-    if by_id[tid].get("why"):
-        st.caption(f"理由：{by_id[tid]['why']}")
-    if by_id[tid]["news_refs"]:
-        refs = news_selection.items_by_ids(by_id[tid]["news_refs"])
-        st.markdown("**参考资讯**\n" + "\n".join(f"- {_news_link(it)}" for it in refs)
-                    if refs else "**参考资讯**：缓存中已找不到这些资讯")
+
+    def _topic_label(i: int) -> str:
+        t = by_id[i]
+        meta = [m for m in (t["pillar"], f"{len(t['news_refs'])}条资讯" if t["news_refs"] else "",
+                            "已使用" if t["used"] else "") if m]
+        return f"{t['title']}  :gray[{' · '.join(meta)}]" if meta else t["title"]
+
+    st.caption(f"共 {len(topics)} 个，点选一个查看详情并生成笔记")
+    with st.container(height=min(60 + 38 * len(topics), 340)):
+        tid = st.radio("选择一个选题", list(by_id), format_func=_topic_label, label_visibility="collapsed")
+    sel = by_id[tid]
+    with st.container(border=True):
+        st.markdown(f"#### {sel['title']}")
+        if sel["angle"]:
+            st.markdown(f"**切入角度**　{sel['angle']}")
+        if sel.get("why"):
+            st.markdown(f"**读者为什么关心**　{sel['why']}")
+        if sel["pillar"]:
+            st.caption(f"内容支柱：{sel['pillar']}" + ("　·　已用于生成过笔记" if sel["used"] else ""))
+        if sel["news_refs"]:
+            refs = news_selection.items_by_ids(sel["news_refs"])
+            st.markdown("**参考资讯**\n" + "\n".join(f"- {_news_link(it)}" for it in refs)
+                        if refs else "**参考资讯**：缓存中已找不到这些资讯")
     personal = _personal_panel(tid)
     if st.button("用此选题生成笔记", type="primary"):
         with st.spinner("正在生成笔记并渲染图片，请稍候…"):
@@ -397,13 +419,25 @@ def _init_key(key: str, value) -> None:
 
 
 def _show_issues(issues: list[dict]) -> None:
+    """Errors are always visible; warnings and tips are folded so a long list does not push the page down."""
     if not issues:
         st.success("未发现合规问题")
         return
-    for sev, show in (("error", st.error), ("warning", st.warning), ("info", st.info)):
-        for i in [x for x in issues if x.get("severity") == sev]:
-            excerpt = f"（「{i['excerpt']}」）" if i.get("excerpt") else ""
-            show(f"[{SEVERITY_LABELS[sev]}·{i.get('field', '')}] {i.get('message', '')}{excerpt}")
+    by_sev = {sev: [x for x in issues if x.get("severity") == sev] for sev in ("error", "warning", "info")}
+
+    def line(sev: str, i: dict) -> str:
+        excerpt = f"（「{i['excerpt']}」）" if i.get("excerpt") else ""
+        return f"[{SEVERITY_LABELS[sev]}·{i.get('field', '')}] {i.get('message', '')}{excerpt}"
+
+    st.caption("　".join(f"{SEVERITY_LABELS[s]} {len(v)}" for s, v in by_sev.items() if v))
+    for i in by_sev["error"]:
+        st.error(line("error", i))
+    for sev, show in (("warning", st.warning), ("info", st.info)):
+        if by_sev[sev]:
+            with st.expander(f"{SEVERITY_LABELS[sev]}（{len(by_sev[sev])}）",
+                             expanded=sev == "warning" and not by_sev["error"]):
+                for i in by_sev[sev]:
+                    show(line(sev, i))
 
 
 def _publish_panel(d: dict, errors_unacked: bool) -> None:
@@ -412,11 +446,8 @@ def _publish_panel(d: dict, errors_unacked: bool) -> None:
     busy = _busy()
     no_images = not d["image_paths"]
     can_fill = status in FILLABLE and not busy and not errors_unacked and not no_images
-    if st.button("填写到小红书（不会自动发布）", type="primary", disabled=not can_fill, key=f"fill_{did}"):
-        pid = launch_publisher(["fill", str(did)])
-        if pid:
-            _flash("info", f"已启动填写进程（PID {pid}），浏览器会自动打开。填写完成后请在浏览器中检查并手动点击「发布」。")
-            st.rerun()
+    if st.button("填写到小红书（不会自动发布）", disabled=not can_fill, key=f"fill_{did}"):
+        _start_fill(did)
     if status not in FILLABLE:
         st.caption(f"只有「{LABELS[APPROVED]}」「{LABELS['needs_login']}」「{LABELS['failed']}」状态可以填写，"
                    f"当前为「{LABELS.get(status, status)}」。")
@@ -431,12 +462,7 @@ def _publish_panel(d: dict, errors_unacked: bool) -> None:
         st.warning("内容已填写到浏览器。请在浏览器里检查后自己点击「发布」，然后回到这里标记结果。")
         c1, c2 = st.columns(2)
         if c1.button("我已在浏览器里点击发布，标记为已发布", key=f"pub_{did}"):
-            try:
-                pipeline.mark_published(did)
-                _flash("success", "已标记为已发布")
-            except TransitionError as e:
-                _flash("error", str(e))
-            st.rerun()
+            _mark_published(did)
         # While the publisher still holds the browser open, a reset would let the user publish there
         # without the auto-detect being able to mark the draft published (duplicate-post risk).
         if c2.button("未发布，重置为已批准", key=f"reset_{did}", disabled=busy):
@@ -566,33 +592,207 @@ def _personal_material(d: dict) -> None:
         st.caption("让 AI 修改时，这些素材会一直带上，AI 不会删掉你的真实经历。")
 
 
+STATUS_ICONS = {DRAFT: "📝", APPROVED: "✅", FILLING: "⏳", AWAITING: "👆", PUBLISHED: "🎉",
+                FAILED: "⚠️", NEEDS_LOGIN: "🔑"}
+DRAFT_FILTERS = {"全部": None, "待处理": {DRAFT, APPROVED, FAILED, NEEDS_LOGIN}, "发布中": {FILLING, AWAITING},
+                 "已发布": {PUBLISHED}}
+STEPS = ["编辑", "渲染图片", "合规检查", "批准", "填写", "发布"]
+
+
+DRAFT_TABS = ["✏️ 编辑", "🖼 图片预览", "🤖 AI 修改"]
+IMG_TAB = DRAFT_TABS[1]
+
+
+def _open_tab(name: str) -> None:
+    """Make the next draft-page run open this tab. st.tabs only applies `default` to a new element, so the
+    tabs key carries a counter that changes here; while it stays the same the user's own tab choice is kept."""
+    st.session_state["tabs_default"] = name
+    st.session_state["tabs_nonce"] = st.session_state.get("tabs_nonce", 0) + 1
+
+
+def _render_now(did: int) -> None:
+    with st.spinner("正在渲染图片…"):
+        res = pipeline.render_draft_subprocess(did)
+    if res.get("ok"):
+        _flash("success", f"已渲染 {res.get('count')} 张图片，{res.get('warnings')} 个排版警告")
+    else:
+        _flash("error", f"渲染失败：{res.get('error')}")
+    _open_tab(IMG_TAB)   # the caller reruns; show the result
+
+
+def _approve_draft(did: int) -> None:
+    try:
+        pipeline.approve(did)
+        _flash("success", "已批准")
+    except (PipelineError, TransitionError) as e:
+        _flash("error", str(e))
+    st.rerun()
+
+
+def _start_fill(did: int) -> None:
+    pid = launch_publisher(["fill", str(did)])
+    if pid:
+        _flash("info", f"已启动填写进程（PID {pid}），浏览器会自动打开。填写完成后请在浏览器中检查并手动点击「发布」。")
+        st.rerun()
+
+
+def _mark_published(did: int) -> None:
+    try:
+        pipeline.mark_published(did)
+        _flash("success", "已标记为已发布")
+    except TransitionError as e:
+        _flash("error", str(e))
+    st.rerun()
+
+
+NEXT_STEP_CSS = """
+<style>
+[data-testid="stLayoutWrapper"]:has(> .st-key-next_step) { position: sticky; top: 4rem; z-index: 99; }
+.st-key-next_step { padding: 0.7rem 1rem 0.8rem;
+  border-radius: 0.75rem; border: 1px solid rgba(128,128,128,0.35); background: var(--xs-bg, Canvas);
+  box-shadow: 0 4px 14px rgba(0,0,0,0.12); }
+.xs-bar { display: flex; align-items: center; margin-bottom: 0.55rem; }
+.xs-step { display: flex; align-items: center; gap: 0.35rem; white-space: nowrap; font-size: 0.85rem; opacity: 0.55; }
+.xs-dot { display: inline-flex; align-items: center; justify-content: center; width: 1.45rem; height: 1.45rem;
+  border-radius: 50%; border: 2px solid currentColor; font-size: 0.75rem; font-weight: 700; }
+.xs-line { flex: 1; height: 2px; min-width: 0.6rem; margin: 0 0.4rem; background: rgba(128,128,128,0.4); }
+.xs-step.done { opacity: 1; color: #16a34a; }
+.xs-step.done .xs-dot { background: #16a34a; border-color: #16a34a; color: #fff; }
+.xs-step.cur { opacity: 1; color: #e0334c; font-weight: 700; }
+.xs-step.cur .xs-dot { background: #e0334c; border-color: #e0334c; color: #fff; box-shadow: 0 0 0 4px rgba(224,51,76,0.2); }
+.xs-next-title { font-size: 1.15rem; font-weight: 700; line-height: 1.4; }
+</style>
+"""
+
+
+def _stepper_html(cur: int) -> str:
+    items = []
+    for i, name in enumerate(STEPS):
+        cls = "done" if i < cur else ("cur" if i == cur else "todo")
+        items.append(f'<div class="xs-step {cls}"><span class="xs-dot">{"✓" if i < cur else i + 1}</span>'
+                     f'<span>{name}</span></div>')
+    return '<div class="xs-bar">' + '<div class="xs-line"></div>'.join(items) + "</div>"
+
+
+def _progress_guide(d: dict, dirty: bool, errors_unacked: bool, act: dict) -> None:
+    """Sticky "next step" bar: step progress, what to do now, and a one-click button for it.
+
+    act maps "save" / "render" / "approve" / "fill" / "mark" to zero-argument callables.
+    """
+    did, status = d["id"], d["status"]
+    busy = _busy()
+    action = None   # (label, callback, disabled)
+    link = ""
+    if status == PUBLISHED:
+        cur, title, detail = len(STEPS), "已发布，这篇笔记已完成 🎉", ""
+    elif status == AWAITING:
+        cur, title = 5, "到浏览器检查内容，自己点击「发布」"
+        detail = "发布后回来点右边的按钮标记结果。没发布的话，在下方「发布」区重置。"
+        action = ("我已发布，标记结果", act["mark"], False)
+    elif status == FILLING:
+        cur, title, detail = 4, "正在填写到小红书…", "浏览器会自动打开，请稍候。"
+    elif dirty:
+        cur, title, detail = 0, "先保存你的修改", "AI 修改、批准都只认已保存的内容。"
+        action = ("立即保存", act["save"], False)
+    elif not d["image_paths"]:
+        cur, title, detail = 1, "渲染图片", "文字已就绪，生成图片后才能批准。"
+        action = ("渲染图片", act["render"], False)
+    elif errors_unacked:
+        cur, title = 2, "处理合规错误"
+        detail = "修改内容后保存，或在「合规检查」里勾选人工核对。"
+        link = "[查看合规问题 ↓](#compliance)"
+    elif status == DRAFT:
+        cur, title, detail = 3, "批准这篇草稿", "内容和图片都已就绪。批准后才能填写到小红书。"
+        action = ("批准", act["approve"], False)
+    elif status == NEEDS_LOGIN:
+        cur, title = 4, "先登录小红书，再重新填写"
+        detail = "到「账号与浏览器」页登录，然后回来点右边的按钮。"
+        action = ("开始填写", act["fill"], busy)
+    elif status == FAILED:
+        cur, title = 4, "上次填写失败，可以重试"
+        detail = "失败原因见下方「发布」区。"
+        action = ("重试填写", act["fill"], busy)
+    else:   # APPROVED
+        cur, title = 4, "填写到小红书"
+        detail = "会自动打开浏览器填入内容，不会自动发布，检查后由你自己点发布。"
+        action = ("开始填写", act["fill"], busy)
+    if action and action[2] and busy:
+        detail += "（已有发布任务在运行，请等待其结束）"
+
+    st.html(NEXT_STEP_CSS + _stepper_html(cur))
+    text_col, btn_col = st.columns([3, 1], vertical_alignment="center")
+    with text_col:
+        st.markdown(f'<div class="xs-next-title">{STATUS_ICONS.get(status, "")} 下一步：{title}</div>',
+                    unsafe_allow_html=True)
+        if detail:
+            st.caption(detail)
+        if link:
+            st.markdown(link)
+    if action:
+        label, callback, disabled = action
+        if btn_col.button(label, type="primary", disabled=disabled, key=f"next_{did}", width="stretch"):
+            callback()
+
+
 def page_drafts() -> None:
     st.header("草稿")
-    drafts = database.list_drafts()
-    if not drafts:
+    all_drafts = database.list_drafts()
+    if not all_drafts:
         st.info("还没有草稿，请先在「选题」页生成笔记。")
         return
-    st.dataframe(
-        [{"ID": x["id"], "标题": x["title"], "状态": LABELS.get(x["status"], x["status"]),
-          "更新时间": x["updated_at"]} for x in drafts],
-        hide_index=True,
-    )
+    flt = st.segmented_control("筛选", list(DRAFT_FILTERS), default="全部", key="draft_filter",
+                               label_visibility="collapsed") or "全部"
+    allowed = DRAFT_FILTERS[flt]
+    drafts = [x for x in all_drafts if allowed is None or x["status"] in allowed]
+    if not drafts:
+        st.info(f"没有「{flt}」的草稿。")
+        return
     ids = [x["id"] for x in drafts]
     sel = st.session_state.get("selected_draft")
-    titles = {x["id"]: f"#{x['id']} {x['title']}（{LABELS.get(x['status'], x['status'])}）" for x in drafts}
-    did = st.selectbox("选择草稿", ids, index=ids.index(sel) if sel in ids else 0, format_func=titles.get)
+    titles = {x["id"]: f"{STATUS_ICONS.get(x['status'], '')} #{x['id']} {x['title']}（{LABELS.get(x['status'], x['status'])}）"
+              for x in drafts}
+    pick_col, del_col = st.columns([7, 1])
+    with pick_col:
+        did = st.selectbox("选择草稿", ids, index=ids.index(sel) if sel in ids else 0, format_func=titles.get)
     st.session_state["selected_draft"] = did
     d = database.get_draft(did)
     status = d["status"]
     editable = status in EDITABLE
     k = f"ed_{did}_"
 
-    st.markdown(f"**状态：{LABELS.get(status, status)}**")
+    with del_col:
+        st.write("")
+        with st.popover("🗑", help="删除这篇草稿", width="stretch"):
+            st.markdown(f"删除草稿 #{did}？")
+            st.caption("会同时删除版本历史和已渲染的图片，无法恢复。已发布到小红书的笔记不受影响。")
+            if st.button("确认删除", type="primary", key=f"del_{did}", disabled=status in {FILLING, AWAITING}):
+                try:
+                    pipeline.delete_draft(did)
+                except PipelineError as e:
+                    st.error(str(e))
+                else:
+                    _clear_editor(did)
+                    _clear_prefix(f"rv_{did}_")
+                    st.session_state.pop("selected_draft", None)
+                    _flash("success", f"已删除草稿 #{did}")
+                    st.rerun()
+            if status in {FILLING, AWAITING}:
+                st.caption("填写中或待手动发布的草稿不能删除。")
+
+    issues = pipeline.merged_issues(d)
+    has_errors = any(i.get("severity") == "error" for i in issues)
+    errors_unacked = has_errors and not d["compliance_ack"]
+    guide = st.container(key="next_step")   # filled below, once we know whether there are unsaved edits
     if not editable:
         st.info("当前状态下内容只读（填写中 / 待手动发布 / 已发布）。")
 
     left, right = st.columns([3, 2])
     with left:
+        tab_edit, tab_img, tab_ai = st.tabs(
+            DRAFT_TABS, default=st.session_state.get("tabs_default"),
+            key=f"draft_tabs_{st.session_state.get('tabs_nonce', 0)}")
+
+    with tab_edit:
         # Title
         def _pick_title() -> None:
             st.session_state[k + "title"] = st.session_state[k + "title_opt"]
@@ -627,7 +827,9 @@ def page_drafts() -> None:
                 _init_key(f"{k}s{i}_bullets", "\n".join(s.get("bullets") or []))
                 heading = st.text_input("标题", key=f"{k}s{i}_heading", disabled=not editable)
                 sub = st.text_input("副标题", key=f"{k}s{i}_sub", disabled=not editable)
-                bullets = st.text_area("要点（每行一条）", key=f"{k}s{i}_bullets", disabled=not editable)
+                bullets = st.text_area("要点（每行一条）", key=f"{k}s{i}_bullets", disabled=not editable,
+                                       help="用两个星号包住重点词，图片里会加粗高亮，例如：先看**现金流**再看利润。"
+                                            "只在卡片和总结页的要点里生效。")
                 footer = s.get("footer", "")
                 if s["template"] == "summary":
                     _init_key(f"{k}s{i}_footer", footer)
@@ -645,37 +847,32 @@ def page_drafts() -> None:
                  or tags != d["hashtags"]
                  or [_norm_slide(s) for s in slides] != [_norm_slide(s) for s in d["slides"]])
 
-        c1, c2, c3, c4 = st.columns(4)
-        if c1.button("保存修改", type="primary", disabled=not editable, key=f"save_{did}"):
+        def _save(render_after: bool) -> None:
             try:
-                issues = pipeline.save_edits(did, title, body, tags_text, slides)
-                _flash("success", f"已保存，合规检查发现 {len(issues)} 项。")
-                if d["image_paths"] and not database.get_draft(did)["image_paths"]:
-                    _flash("warning", "图片文字已修改，旧图片已清除，请点击「重新渲染图片」后再批准或填写。")
-                if status in FILLABLE:
-                    _flash("info", "内容已修改，草稿已退回「草稿」状态，需要重新批准。")
-                _clear_editor(did)
-                st.rerun()
+                saved_issues = pipeline.save_edits(did, title, body, tags_text, slides)
             except (PipelineError, ValidationError) as e:
                 st.error(f"保存失败：{e}")
-        use_llm = c2.checkbox("使用DeepSeek复核", key=f"llm_{did}", disabled=not editable)
-        if c2.button("合规复查", disabled=not editable, key=f"recheck_{did}"):
-            with st.spinner("正在复查…"):
-                try:
-                    res = pipeline.recheck(did, use_llm)
-                    _flash("success", f"复查完成，发现 {len(res.issues)} 项（基于已保存的内容）")
-                    if res.new_errors:
-                        msg = f"复查发现 {len(res.new_errors)} 个新的合规错误"
-                        if res.ack_reset:
-                            msg += "，已取消人工核对确认"
-                        if res.status_reset:
-                            msg += "。草稿已退回「草稿」状态，需要重新批准"
-                        _flash("warning", msg + "。")
-                        st.session_state.pop(k + "ack", None)
-                except PipelineError as e:
-                    _flash("error", str(e))
+                return
+            _flash("success", f"已保存，合规检查发现 {len(saved_issues)} 项。")
+            if status in FILLABLE:
+                _flash("info", "内容已修改，草稿已退回「草稿」状态，需要重新批准。")
+            if render_after:
+                _render_now(did)
+            elif d["image_paths"] and not database.get_draft(did)["image_paths"]:
+                _flash("warning", "图片文字已修改，旧图片已清除，请点击「保存并渲染图片」或到「图片预览」重新渲染后再批准或填写。")
+            _clear_editor(did)
             st.rerun()
 
+        st.caption(":orange[● 有未保存的修改]" if dirty else ":gray[✓ 内容已保存]")
+        c1, c2 = st.columns(2)
+        if c1.button("保存修改", type="primary", disabled=not editable, key=f"save_{did}"):
+            _save(False)
+        if c2.button("保存并渲染图片", disabled=not editable, key=f"save_render_{did}",
+                     help="保存文字修改，并立即用当前风格重新渲染全部图片"):
+            _save(True)
+
+    with tab_img:
+        st.subheader("图片预览")
         account_style = load_account().style.default_style
         style_ids = list(STYLES)
         cur_style = resolve_style(d.get("style"), account_style)
@@ -694,22 +891,36 @@ def page_drafts() -> None:
 
         if st.session_state.get(f"style_{did}") != cur_style:   # follow the DB (CLI or another tab may change it)
             st.session_state[f"style_{did}"] = cur_style
-        c3.selectbox("图片风格", style_ids, key=f"style_{did}",
+        s1, s2 = st.columns([3, 2])
+        s1.selectbox("图片风格", style_ids, key=f"style_{did}",
                      format_func=lambda s: STYLES[s].name + ("（默认）" if s == resolve_style(account_style) else ""),
                      on_change=_change_style, disabled=not editable,
                      help="切换风格会清除旧图片，需要重新渲染并批准。可在「风格预览」页对比全部风格。")
-        if c4.button("重新渲染图片", disabled=not editable, key=f"render_{did}"):
-            with st.spinner("正在渲染图片…"):
-                res = pipeline.render_draft_subprocess(did)
-            if res.get("ok"):
-                _flash("success", f"已渲染 {res.get('count')} 张图片，{res.get('warnings')} 个排版警告")
-            else:
-                _flash("error", f"渲染失败：{res.get('error')}")
+        s2.write("")
+        if s2.button("重新渲染图片", disabled=not editable, key=f"render_{did}", width="stretch"):
+            _render_now(did)
             st.rerun()
+        paths = [p for p in d["image_paths"] if Path(p).exists()]
+        if not paths:
+            st.info("还没有图片，请点击「重新渲染图片」。")
+        else:
+            st.caption(f"风格：{STYLES[cur_style].name}，共 {len(paths)} 张。预览基于已保存并已渲染的内容。")
+            cols = st.columns(3)
+            for i, p in enumerate(paths):
+                cols[i % 3].image(p, caption=f"第{i + 1}张", width="stretch")
 
-        st.divider()
+    with tab_ai:
         _revise_panel(d, editable, dirty)
         _versions_panel(d, editable, dirty)
+
+    def _next_render() -> None:
+        _render_now(did)
+        st.rerun()
+
+    with guide:
+        _progress_guide(d, dirty, errors_unacked, {
+            "save": lambda: _save(False), "render": _next_render, "approve": lambda: _approve_draft(did),
+            "fill": lambda: _start_fill(did), "mark": lambda: _mark_published(did)})
 
     with right:
         _personal_material(d)
@@ -717,10 +928,8 @@ def page_drafts() -> None:
             st.subheader("参考资讯")
             st.caption("这篇笔记参考了以下资讯。批准前请点开原文核对正文里的事实、数字和日期。")
             st.markdown("\n".join(f"- {_news_link(it)}" for it in d["news_sources"]))
-        st.subheader("合规检查")
-        issues = pipeline.merged_issues(d)
+        st.subheader("合规检查", anchor="compliance")
         _show_issues(issues)
-        has_errors = any(i.get("severity") == "error" for i in issues)
         if has_errors:
             def _set_ack() -> None:
                 database.set_ack(did, bool(st.session_state[k + "ack"]))
@@ -728,38 +937,44 @@ def page_drafts() -> None:
             _init_key(k + "ack", d["compliance_ack"])
             st.checkbox("我已人工核对以上风险项，自行承担发布责任", key=k + "ack", on_change=_set_ack,
                         disabled=not editable)
-        errors_unacked = has_errors and not d["compliance_ack"]
-
-        if status == DRAFT:
-            no_images = not d["image_paths"]
-            if st.button("批准", type="primary", disabled=errors_unacked or no_images, key=f"approve_{did}"):
+        use_llm = st.checkbox("使用DeepSeek复核", key=f"llm_{did}", disabled=not editable)
+        if st.button("合规复查", disabled=not editable, key=f"recheck_{did}"):
+            with st.spinner("正在复查…"):
                 try:
-                    pipeline.approve(did)
-                    _flash("success", "已批准")
-                except (PipelineError, TransitionError) as e:
+                    res = pipeline.recheck(did, use_llm)
+                    _flash("success", f"复查完成，发现 {len(res.issues)} 项（基于已保存的内容）")
+                    if res.new_errors:
+                        msg = f"复查发现 {len(res.new_errors)} 个新的合规错误"
+                        if res.ack_reset:
+                            msg += "，已取消人工核对确认"
+                        if res.status_reset:
+                            msg += "。草稿已退回「草稿」状态，需要重新批准"
+                        _flash("warning", msg + "。")
+                        st.session_state.pop(k + "ack", None)
+                except PipelineError as e:
                     _flash("error", str(e))
-                st.rerun()
-            if no_images:
-                st.caption("请先渲染图片再批准。")
-        elif status == APPROVED:
-            if st.button("撤回批准", key=f"unapprove_{did}"):
-                try:
-                    pipeline.unapprove(did)
-                    _flash("info", "已撤回批准")
-                except TransitionError as e:
-                    _flash("error", str(e))
-                st.rerun()
+            st.rerun()
 
-        _publish_panel(d, errors_unacked)
-
-    st.subheader(f"图片预览（风格：{STYLES[cur_style].name}）")
-    paths = [p for p in d["image_paths"] if Path(p).exists()]
-    if not paths:
-        st.info("还没有图片，请点击「重新渲染图片」。")
-    else:
-        cols = st.columns(3)
-        for i, p in enumerate(paths):
-            cols[i % 3].image(p, caption=Path(p).name, width="stretch")
+        with st.container(border=True):
+            if status == DRAFT:
+                no_images = not d["image_paths"]
+                if st.button("批准", disabled=errors_unacked or no_images, key=f"approve_{did}"):
+                    _approve_draft(did)
+                reasons = (["还没有渲染图片"] if no_images else []) + \
+                          (["有未确认的合规错误（修改内容，或勾选人工核对）"] if errors_unacked else [])
+                if reasons:
+                    st.caption("暂时不能批准：" + "；".join(reasons))
+                elif dirty:
+                    st.caption("注意：有未保存的修改，批准的是已保存的版本。")
+            elif status == APPROVED:
+                if st.button("撤回批准", key=f"unapprove_{did}"):
+                    try:
+                        pipeline.unapprove(did)
+                        _flash("info", "已撤回批准")
+                    except TransitionError as e:
+                        _flash("error", str(e))
+                    st.rerun()
+            _publish_panel(d, errors_unacked)
 
 
 # ---------- 风格预览 ----------

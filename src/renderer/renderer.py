@@ -11,8 +11,9 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from jinja2 import Environment, FileSystemLoader
+from markupsafe import Markup, escape
 
-from src.content.schemas import Issue, Slide
+from src.content.schemas import Issue, Slide, split_emphasis, strip_emphasis
 from src.renderer.styles import resolve_style
 
 log = logging.getLogger(__name__)
@@ -68,6 +69,25 @@ _env = Environment(loader=FileSystemLoader(str(TEMPLATES_DIR)), autoescape=True)
 _env.filters["title_parts"] = title_parts
 
 
+def emphasize(text: str | None) -> Markup:
+    """Escape text and turn **key words** into <strong> (bullets only; see schemas.split_emphasis)."""
+    return Markup("").join(Markup("<strong>{}</strong>").format(seg) if bold else escape(seg)
+                           for seg, bold in split_emphasis(text))
+
+
+_env.filters["emph"] = emphasize
+
+
+def _template_slide(slide: Slide) -> dict:
+    """Slide dict for the templates: ** markers only survive in card/summary bullets."""
+    d = slide.model_dump()
+    for key in ("heading", "subheading", "footer"):
+        d[key] = strip_emphasis(d.get(key))
+    if slide.template == "cover":
+        d["bullets"] = [strip_emphasis(b) for b in d.get("bullets") or []]
+    return d
+
+
 @dataclass
 class RenderResult:
     paths: list[Path]
@@ -104,7 +124,7 @@ def render_slides(slides: list[Slide], out_dir: Path, style: dict, style_id: str
                 if only is not None and i not in only:
                     continue
                 html = _env.get_template(f"styles/{sid}/{slide.template}.html").render(
-                    slide=slide.model_dump(), index=i + 1, total=total, style=st, style_id=sid)
+                    slide=_template_slide(slide), index=i + 1, total=total, style=st, style_id=sid)
                 page.set_content(html, wait_until="load")
                 page.evaluate("document.fonts.ready.then(() => true)")
                 overflow = page.evaluate(AUTO_FIT_JS)

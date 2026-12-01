@@ -70,3 +70,6 @@
   font-size: 26px; color: #71717A; font-family: var(--mono); }
 .foot-text { max-width: 640px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .foot-brand { font-weight: 700; color: #FFFFFF; }
+
+/* **重点词** in bullets */
+.tx strong { font-weight: 900; color: #34D399; }

@@ -7,7 +7,7 @@ import re
 from src.config import AccountConfig
 from src.content import rules
 from src.content.prompts import compliance_prompt
-from src.content.schemas import Issue, LLMComplianceResult, length_warnings
+from src.content.schemas import Issue, LLMComplianceResult, length_warnings, strip_emphasis
 
 log = logging.getLogger(__name__)
 
@@ -28,7 +28,7 @@ def slides_text(slides: list) -> str:
     for i, s in enumerate(slides):
         d = _slide_dict(s)
         parts = [d.get("heading", ""), d.get("subheading", ""), *(d.get("bullets") or []), d.get("footer", "")]
-        lines.append(f"[{i + 1}] " + "\n".join(p for p in parts if p))
+        lines.append(f"[{i + 1}] " + "\n".join(strip_emphasis(p) for p in parts if p))
     return "\n".join(lines)
 
 

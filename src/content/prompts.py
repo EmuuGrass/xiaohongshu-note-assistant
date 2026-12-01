@@ -14,8 +14,13 @@ NOTE_JSON_EXAMPLE = """{"title_options":["标题1","标题2","标题3"],
  "hashtags":["AI工具","理财入门","投资认知"],
  "slides":[
   {"template":"cover","heading":"封面大标题","subheading":"副标题","bullets":["标签1","标签2"]},
-  {"template":"card","heading":"要点一","subheading":"","bullets":["……","……"]},
-  {"template":"summary","heading":"总结","bullets":["……","……"],"footer":"关注我……"}]}"""
+  {"template":"card","heading":"要点一","subheading":"","bullets":["……**重点词**……","……**重点词**……"]},
+  {"template":"summary","heading":"总结","bullets":["……**重点词**……","……**重点词**……"],"footer":"关注我……"}]}"""
+
+EMPHASIS_RULE = ("- 重点词加粗：card 和 summary 的每条 bullets 里，把最关键的词（核心概念、数字、结论）用两个星号包起来，"
+                 "写成 **重点词**，每条1到2处，每处2-8个字，不要把整句话都包起来；"
+                 "只在 bullets 里用，heading、subheading、footer、cover 的标签和 body 不要出现星号；"
+                 "已有的 ** 标记请原样保留。")
 
 COMPLIANCE_JSON_EXAMPLE = '{"issues":[{"severity":"error|warning","field":"body","excerpt":"…","message":"…"}]}'
 
@@ -156,6 +161,7 @@ def note_prompt(account: AccountConfig, topic: Topic, news_items: list[dict] | N
         "- slides：图文卡片。第1张 template 为 cover（heading 为封面大标题，bullets 为0-3个短标签）；"
         "中间3-6张 template 为 card（heading 不超过16个字，bullets 2-5条，每条不超过40个字）；"
         "最后1张 template 为 summary（heading 为总结，bullets 2-4条要点，footer 为关注引导语）。\n"
+        f"{EMPHASIS_RULE}\n"
         f"{CONTENT_RESTRICTIONS}\n\n"
         f"{personal_rules(personal)}\n\n"
         + (f"{NOTE_NEWS_RULES}\n\n" if news_items else "")
@@ -228,6 +234,7 @@ def revise_prompt(account: AccountConfig, topic: Topic, current: dict, feedback:
         "- 格式要求和写作时一致：title_options 3个标题且每个不超过20个字；body 400-800字，短段落，不含话题标签和免责声明；"
         "hashtags 3-6个不带#；card 的 heading 不超过16个字、bullets 2-5条每条不超过40个字；"
         "第1张是 cover，最后1张是 summary，中间是 card。\n"
+        f"{EMPHASIS_RULE}\n"
         f"{CONTENT_RESTRICTIONS}\n\n"
         f"{personal_rules(personal)}\n\n"
         + (f"{NOTE_NEWS_RULES}\n\n" if news_items else "")

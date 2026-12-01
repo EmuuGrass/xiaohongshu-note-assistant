@@ -317,6 +317,24 @@ def unapprove(draft_id: int) -> None:
     transition(draft_id, DRAFT, note="撤回批准")
 
 
+def delete_draft(draft_id: int) -> None:
+    """Delete a draft, its versions and its rendered images. Refused while filling / waiting for manual publish."""
+    import shutil
+
+    from src.config import IMAGES_DIR, PREVIEW_DIR
+    from src.storage.status import FILLING
+
+    d = database.get_draft(draft_id)
+    if d is None:
+        raise PipelineError(f"草稿 {draft_id} 不存在")
+    if d["status"] in {FILLING, AWAITING}:
+        raise PipelineError("填写中或待手动发布的草稿不能删除，请先处理完成")
+    database.delete_draft(draft_id)
+    for folder in (IMAGES_DIR / str(draft_id), PREVIEW_DIR / f"draft_{draft_id}"):
+        shutil.rmtree(folder, ignore_errors=True)
+    log.info("draft deleted id=%s status=%s", draft_id, d["status"])
+
+
 def mark_published(draft_id: int) -> None:
     d = database.get_draft(draft_id)
     if d is None or d["status"] != AWAITING:

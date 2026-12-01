@@ -50,3 +50,6 @@
 .foot::before { content: ""; position: absolute; left: 0; top: 0; width: 64px; height: 6px; background: #111; }
 .foot-text { order: 2; max-width: 640px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .foot-brand { order: 1; font-size: 30px; font-weight: 800; color: #111; letter-spacing: 2px; }
+
+/* **重点词** in bullets */
+.tx strong { font-weight: 900; color: #E11D48; }

@@ -69,3 +69,6 @@
   font-size: 26px; color: #A0785A; }
 .foot-text { max-width: 640px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .foot-brand { font-weight: 800; color: #4A3426; }
+
+/* **重点词** in bullets */
+.tx strong { font-weight: 900; color: #C0652A; background: linear-gradient(transparent 62%, rgba(245, 201, 168, 0.85) 62%); }

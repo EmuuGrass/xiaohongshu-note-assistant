@@ -20,7 +20,7 @@
     {%- elif marker == "prompt" %}&gt;
     {%- elif marker == "check" %}<i></i>
     {%- else %}<i></i>{% endif -%}
-  </span><span class="tx">{{ b }}</span></li>
+  </span><span class="tx">{{ b|emph }}</span></li>
   {%- endfor %}
 </ul>
 {%- endmacro %}

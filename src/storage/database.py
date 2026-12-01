@@ -239,6 +239,26 @@ def list_drafts(status: str | None = None) -> list[dict]:
     return [_draft_row(r) for r in rows]
 
 
+def delete_draft(draft_id: int) -> bool:
+    """Delete a draft with its versions and status history. Publish jobs are kept (draft_id set to NULL).
+
+    The topic is marked unused again when no other draft was made from it. Returns False if the draft is gone.
+    """
+    with connect() as conn:
+        row = conn.execute("SELECT topic_id FROM drafts WHERE id=?", (draft_id,)).fetchone()
+        if row is None:
+            return False
+        conn.execute("DELETE FROM draft_versions WHERE draft_id=?", (draft_id,))
+        conn.execute("DELETE FROM status_history WHERE draft_id=?", (draft_id,))
+        conn.execute("UPDATE publish_jobs SET draft_id=NULL WHERE draft_id=?", (draft_id,))
+        conn.execute("DELETE FROM drafts WHERE id=?", (draft_id,))
+        topic_id = row["topic_id"]
+        if topic_id is not None and conn.execute(
+                "SELECT 1 FROM drafts WHERE topic_id=? LIMIT 1", (topic_id,)).fetchone() is None:
+            conn.execute("UPDATE topics SET used=0 WHERE id=?", (topic_id,))
+    return True
+
+
 def update_draft_content(draft_id: int, *, title: str, body: str, hashtags: list, slides: list,
                          issues: list, title_options: list | None = None) -> bool:
     """Only allowed while status is EDITABLE. Resets compliance_ack.

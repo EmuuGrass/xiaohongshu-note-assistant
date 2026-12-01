@@ -37,7 +37,7 @@ class Topic(BaseModel):
 
 
 class TopicList(BaseModel):
-    topics: list[Topic] = Field(min_length=5, max_length=10)
+    topics: list[Topic] = Field(min_length=1, max_length=10)
 
 
 class Slide(BaseModel):
@@ -134,6 +134,18 @@ class LLMComplianceResult(BaseModel):
     issues: list[LLMIssue] = []
 
 
+def split_emphasis(text: str | None) -> list[tuple[str, bool]]:
+    """Split text on **bold** markers into (segment, is_bold). Unpaired markers are treated as plain text."""
+    parts = (text or "").split("**")
+    if len(parts) % 2 == 0:
+        return [("".join(parts), False)]
+    return [(p, i % 2 == 1) for i, p in enumerate(parts) if p]
+
+
+def strip_emphasis(text: str | None) -> str:
+    return "".join(seg for seg, _ in split_emphasis(text))
+
+
 def compose_post_body(body: str, hashtags: list[str]) -> str:
     return body.rstrip() + "\n\n" + " ".join("#" + t for t in hashtags)
 
@@ -163,8 +175,9 @@ def length_warnings(title: str, body: str, hashtags: list[str], slides: list) ->
             issues.append(Issue(rule_id="length_bullets", severity="warning", field="slides",
                                 message=f"第{i + 1}张图有{len(bullets)}条要点，建议不超过{BULLETS_MAX_COUNT}条"))
         for b in bullets:
-            if len(b) > BULLET_MAX:
+            plain = strip_emphasis(b)
+            if len(plain) > BULLET_MAX:
                 issues.append(Issue(rule_id="length_bullet", severity="warning", field="slides",
-                                    message=f"第{i + 1}张图有要点{len(b)}字，建议不超过{BULLET_MAX}字",
-                                    excerpt=b[:30]))
+                                    message=f"第{i + 1}张图有要点{len(plain)}字，建议不超过{BULLET_MAX}字",
+                                    excerpt=plain[:30]))
     return issues

@@ -64,3 +64,6 @@
   justify-content: space-between; align-items: center; font-size: 26px; font-weight: 700; color: #3F3F46; }
 .foot-text { max-width: 620px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .foot-brand { padding: 6px 24px; border-radius: 30px; background: #111; color: #FFF0F5; font-weight: 900; }
+
+/* **重点词** in bullets */
+.tx strong { font-weight: 900; color: #111; background: linear-gradient(transparent 48%, #FFE066 48%); }
